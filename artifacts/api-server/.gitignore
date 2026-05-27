@@ -1,0 +1,2 @@
+# Un-ignore dist so pre-built files are committed for Termux deployment
+!dist/

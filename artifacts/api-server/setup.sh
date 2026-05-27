@@ -3,11 +3,11 @@ set -e
 
 cd "$(dirname "$0")"
 
+echo "==> Clearing stale lockfile..."
+rm -f pnpm-lock.yaml
+
 echo "==> Installing dependencies..."
 pnpm install --ignore-workspace
-
-echo "==> Approving build scripts (esbuild)..."
-pnpm rebuild esbuild 2>/dev/null || true
 
 echo "==> Building..."
 node build.mjs
