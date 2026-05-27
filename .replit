@@ -36,3 +36,5 @@ externalPort = 3000
 [userenv.shared]
 JWT_SECRET = "${SESSION_SECRET}"
 PROJECTS_DIR = "./projects-data"
+NODE_ENV = "production"
+PORT = "3000"
