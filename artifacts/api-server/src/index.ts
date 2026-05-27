@@ -1,5 +1,8 @@
-import app from "./app";
-import { logger } from "./lib/logger";
+import http from "node:http";
+import app from "./app.js";
+import { logger } from "./lib/logger.js";
+import { runMigrations } from "./db/migrate.js";
+import { setupWebSocket } from "./ws/logSocket.js";
 
 const rawPort = process.env["PORT"];
 
@@ -15,11 +18,28 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-app.listen(port, (err) => {
-  if (err) {
-    logger.error({ err }, "Error listening on port");
-    process.exit(1);
+async function start() {
+  try {
+    await runMigrations();
+  } catch (err) {
+    logger.error({ err }, "Failed to run migrations, continuing anyway...");
   }
 
-  logger.info({ port }, "Server listening");
+  const server = http.createServer(app);
+
+  setupWebSocket(server);
+
+  server.listen(port, () => {
+    logger.info({ port }, "TermuxHost server listening");
+  });
+
+  server.on("error", (err) => {
+    logger.error({ err }, "Server error");
+    process.exit(1);
+  });
+}
+
+start().catch((err) => {
+  logger.error({ err }, "Failed to start server");
+  process.exit(1);
 });
