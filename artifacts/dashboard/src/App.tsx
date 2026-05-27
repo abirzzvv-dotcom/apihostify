@@ -11,7 +11,12 @@ import Dashboard from "@/pages/dashboard";
 import Login from "@/pages/login";
 import Projects from "@/pages/projects/index";
 import ProjectDetail from "@/pages/projects/[id]";
+import ProjectTerminal from "@/pages/projects/terminal";
+import ProjectDeployments from "@/pages/projects/deployments";
 import Settings from "@/pages/settings";
+import VerifyEmail from "@/pages/verify-email";
+import ForgotPassword from "@/pages/forgot-password";
+import ResetPassword from "@/pages/reset-password";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -30,13 +35,13 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   const token = getToken();
 
   useEffect(() => {
-    if (!token && location !== "/login") {
+    if (!token && location !== "/login" && location !== "/forgot-password" && location !== "/reset-password" && location !== "/verify-email") {
       setLocation("/login");
     }
   }, [token, location, setLocation]);
 
-  if (!token && location !== "/login") {
-    return null; // Will redirect
+  if (!token && location !== "/login" && location !== "/forgot-password" && location !== "/reset-password" && location !== "/verify-email") {
+    return null;
   }
 
   return <>{children}</>;
@@ -46,6 +51,9 @@ function Router() {
   return (
     <Switch>
       <Route path="/login" component={Login} />
+      <Route path="/forgot-password" component={ForgotPassword} />
+      <Route path="/reset-password" component={ResetPassword} />
+      <Route path="/verify-email" component={VerifyEmail} />
       <Route path="/">
         <AuthGuard>
           <Dashboard />
@@ -54,6 +62,16 @@ function Router() {
       <Route path="/projects">
         <AuthGuard>
           <Projects />
+        </AuthGuard>
+      </Route>
+      <Route path="/projects/:id/terminal">
+        <AuthGuard>
+          <ProjectTerminal />
+        </AuthGuard>
+      </Route>
+      <Route path="/projects/:id/deployments">
+        <AuthGuard>
+          <ProjectDeployments />
         </AuthGuard>
       </Route>
       <Route path="/projects/:id">

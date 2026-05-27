@@ -561,6 +561,8 @@ components:
           type: string
         password:
           type: string
+        email:
+          type: string
       required:
         - username
         - password
@@ -583,12 +585,21 @@ components:
           type: string
         username:
           type: string
+        email:
+          type: string
+          nullable: true
+        emailVerified:
+          type: boolean
+        isAdmin:
+          type: boolean
         createdAt:
           type: string
           format: date-time
       required:
         - id
         - username
+        - emailVerified
+        - isAdmin
         - createdAt
 
     ApiKey:
@@ -648,6 +659,8 @@ components:
         - running
         - error
         - installing
+        - restarting
+        - deploying
 
     Project:
       type: object
@@ -660,6 +673,7 @@ components:
           type: string
         description:
           type: string
+          nullable: true
         runtime:
           $ref: "#/components/schemas/ProjectRuntime"
         entryPoint:
@@ -669,6 +683,10 @@ components:
         port:
           type: integer
           nullable: true
+        memoryLimitMb:
+          type: integer
+        autoRestart:
+          type: boolean
         createdAt:
           type: string
           format: date-time
@@ -682,6 +700,8 @@ components:
         - runtime
         - entryPoint
         - status
+        - memoryLimitMb
+        - autoRestart
         - createdAt
         - updatedAt
 
@@ -696,10 +716,13 @@ components:
           $ref: "#/components/schemas/ProjectRuntime"
         entryPoint:
           type: string
+        memoryLimitMb:
+          type: integer
+        autoRestart:
+          type: boolean
       required:
         - name
         - runtime
-        - entryPoint
 
     LogEntry:
       type: object

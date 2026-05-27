@@ -26,11 +26,15 @@ export interface LoginRequest {
 export interface RegisterRequest {
   username: string;
   password: string;
+  email?: string;
 }
 
 export interface User {
   id: string;
   username: string;
+  email?: string | null;
+  emailVerified: boolean;
+  isAdmin: boolean;
   createdAt: string;
 }
 
@@ -73,17 +77,21 @@ export const ProjectStatus = {
   running: 'running',
   error: 'error',
   installing: 'installing',
+  restarting: 'restarting',
+  deploying: 'deploying',
 } as const;
 
 export interface Project {
   id: string;
   userId: string;
   name: string;
-  description?: string;
+  description?: string | null;
   runtime: ProjectRuntime;
   entryPoint: string;
   status: ProjectStatus;
   port?: number | null;
+  memoryLimitMb: number;
+  autoRestart: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -92,7 +100,9 @@ export interface CreateProjectRequest {
   name: string;
   description?: string;
   runtime: ProjectRuntime;
-  entryPoint: string;
+  entryPoint?: string;
+  memoryLimitMb?: number;
+  autoRestart?: boolean;
 }
 
 export type LogEntryLevel = typeof LogEntryLevel[keyof typeof LogEntryLevel];

@@ -29,6 +29,9 @@ export const LoginResponse = zod.object({
   "user": zod.object({
   "id": zod.string(),
   "username": zod.string(),
+  "email": zod.string().nullish(),
+  "emailVerified": zod.boolean(),
+  "isAdmin": zod.boolean(),
   "createdAt": zod.coerce.date()
 })
 })
@@ -39,7 +42,8 @@ export const LoginResponse = zod.object({
  */
 export const RegisterBody = zod.object({
   "username": zod.string(),
-  "password": zod.string()
+  "password": zod.string(),
+  "email": zod.string().optional()
 })
 
 
@@ -49,6 +53,9 @@ export const RegisterBody = zod.object({
 export const GetMeResponse = zod.object({
   "id": zod.string(),
   "username": zod.string(),
+  "email": zod.string().nullish(),
+  "emailVerified": zod.boolean(),
+  "isAdmin": zod.boolean(),
   "createdAt": zod.coerce.date()
 })
 
@@ -93,11 +100,13 @@ export const GetProjectsResponseItem = zod.object({
   "id": zod.string(),
   "userId": zod.string(),
   "name": zod.string(),
-  "description": zod.string().optional(),
+  "description": zod.string().nullish(),
   "runtime": zod.enum(['nodejs', 'python']),
   "entryPoint": zod.string(),
-  "status": zod.enum(['stopped', 'running', 'error', 'installing']),
+  "status": zod.enum(['stopped', 'running', 'error', 'installing', 'restarting', 'deploying']),
   "port": zod.number().nullish(),
+  "memoryLimitMb": zod.number(),
+  "autoRestart": zod.boolean(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -111,7 +120,9 @@ export const CreateProjectBody = zod.object({
   "name": zod.string(),
   "description": zod.string().optional(),
   "runtime": zod.enum(['nodejs', 'python']),
-  "entryPoint": zod.string()
+  "entryPoint": zod.string().optional(),
+  "memoryLimitMb": zod.number().optional(),
+  "autoRestart": zod.boolean().optional()
 })
 
 
@@ -126,11 +137,13 @@ export const GetProjectResponse = zod.object({
   "id": zod.string(),
   "userId": zod.string(),
   "name": zod.string(),
-  "description": zod.string().optional(),
+  "description": zod.string().nullish(),
   "runtime": zod.enum(['nodejs', 'python']),
   "entryPoint": zod.string(),
-  "status": zod.enum(['stopped', 'running', 'error', 'installing']),
+  "status": zod.enum(['stopped', 'running', 'error', 'installing', 'restarting', 'deploying']),
   "port": zod.number().nullish(),
+  "memoryLimitMb": zod.number(),
+  "autoRestart": zod.boolean(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
