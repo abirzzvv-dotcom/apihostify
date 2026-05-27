@@ -13,7 +13,7 @@ import {
   ReadProjectFileQueryParams,
   WriteProjectFileParams,
   WriteProjectFileBody,
-} from "@workspace/api-zod";
+} from "../lib/api-zod.js";
 
 const router = Router();
 
