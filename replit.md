@@ -71,6 +71,105 @@ A self-hostable mini-Render/Railway backend platform designed to run on Android 
 - Minimal external dependencies
 - Terminal/hacker aesthetic: dark background, hacker green primary color, monospace fonts
 
+## API Usage (from any website)
+
+**Base URL:** `https://cattail-automated-lurch.ngrok-free.dev/api`
+
+### Authentication
+
+**Register** (first user only — subsequent users blocked by default)
+```js
+POST /api/auth/register
+Content-Type: application/json
+{ "username": "you", "password": "yourpass", "email": "you@gmail.com" }
+// → { token, user }
+```
+
+**Login**
+```js
+POST /api/auth/login
+Content-Type: application/json
+{ "username": "you", "password": "yourpass" }
+// → { token, user }
+```
+
+**All other routes require:**
+```
+Authorization: Bearer <token>
+```
+
+### Projects
+```js
+GET    /api/projects                        // list all
+POST   /api/projects                        // create — { name, runtime: "nodejs"|"python", entryPoint }
+GET    /api/projects/:id                    // get one
+DELETE /api/projects/:id                    // delete
+POST   /api/projects/:id/start              // start
+POST   /api/projects/:id/stop               // stop
+POST   /api/projects/:id/restart            // restart
+GET    /api/projects/:id/logs?limit=100     // logs
+GET    /api/projects/:id/env                // get env vars
+POST   /api/projects/:id/env                // set env vars — { KEY: "value" }
+```
+
+### Files
+```js
+GET  /api/projects/:id/files?path=/             // list files
+GET  /api/projects/:id/files/read?path=/file.js // read file → { path, content, encoding }
+POST /api/projects/:id/files/write              // write — { path, content }
+POST /api/projects/:id/files/upload             // upload base64 — { path, content, encoding: "base64" }
+```
+
+### Terminal
+```js
+POST /api/projects/:id/terminal/exec     // { command, timeout? } → { output, stderr }
+POST /api/projects/:id/terminal/install  // { packages: ["express"], runtime: "nodejs" }
+```
+
+### System
+```js
+GET /api/stats    // { cpu, memoryUsed, memoryTotal, memoryPercent, uptime, projectCount, runningCount }
+GET /api/healthz  // { status: "ok" } — no auth needed
+```
+
+### API Keys (alternative to JWT)
+```js
+GET    /api/auth/apikeys       // list keys
+POST   /api/auth/apikeys       // create — { name } → { key: "txh_..." }
+DELETE /api/auth/apikeys/:id   // revoke
+// Usage: Authorization: ApiKey txh_...
+```
+
+### Quick JS example
+```js
+const API = "https://cattail-automated-lurch.ngrok-free.dev/api";
+
+async function login(username, password) {
+  const res = await fetch(`${API}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password })
+  });
+  const { token } = await res.json();
+  return token;
+}
+
+async function getProjects(token) {
+  const res = await fetch(`${API}/projects`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  return res.json();
+}
+```
+
+### WebSocket (live logs)
+```js
+const ws = new WebSocket(
+  "wss://cattail-automated-lurch.ngrok-free.dev/api/ws/logs/PROJECT_ID?token=JWT_TOKEN"
+);
+ws.onmessage = (e) => console.log(JSON.parse(e.data));
+```
+
 ## Gotchas
 
 - Always run codegen after changing the OpenAPI spec: `pnpm --filter @workspace/api-spec run codegen`
